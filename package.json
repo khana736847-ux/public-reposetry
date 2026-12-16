@@ -1,0 +1,9 @@
+{
+  "name": "launchpad-devops-practice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A responsive starter website for practicing GitHub and Jenkins CI/CD.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
