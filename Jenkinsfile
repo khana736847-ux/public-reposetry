@@ -1,40 +1,71 @@
+
 pipeline {
     agent any
 
+    triggers {
+        pollSCM('* * * * *')
+    }
+
+    environment {
+        IMAGE_NAME = 'devops-website:latest'
+        CONTAINER_NAME = 'devops-website'
+        HOST_PORT = '8084'
+    }
+
     stages {
-        stage('Checkout') {
+        stage('Test Website') {
             steps {
-                checkout scm
+                dir('devops-website-cicd') {
+                    sh '''
+                        test -f site/index.html
+                        test -f site/style.css
+                        test -f site/script.js
+                        grep -q 'OpsPilot | DevOps Dashboard' site/index.html
+                        echo "All Website Tests Passed!"
+                    '''
+                }
             }
         }
 
-        stage('Environment') {
+        stage('Build Docker Image') {
             steps {
-                sh 'node --version'
-                sh 'npm --version'
+                dir('devops-website-cicd') {
+                    sh 'docker build -t "$IMAGE_NAME" .'
+                }
             }
         }
 
-        stage('Test') {
+        stage('Deploy Website') {
             steps {
-                sh 'npm test'
+                sh '''
+                    docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
+                    docker run -d \
+                      --name "$CONTAINER_NAME" \
+                      --restart unless-stopped \
+                      -p "$HOST_PORT:80" \
+                      "$IMAGE_NAME"
+                '''
             }
         }
 
-        stage('Build') {
+        stage('Verify Website') {
             steps {
-                sh 'test -f index.html'
-                echo 'Static website build check completed.'
+                sh '''
+                    sleep 3
+                    docker exec "$CONTAINER_NAME" \
+                      wget -qO- http://127.0.0.1/ | grep -q "OpsPilot | DevOps Dashboard"
+                    echo "Deployment Successful!"
+                '''
             }
         }
     }
 
     post {
         success {
-            echo 'SUCCESS: LaunchPad website checks passed.'
+            echo 'Website deployed at http://localhost:8084'
         }
         failure {
-            echo 'FAILED: Check the stage logs above.'
+            echo 'Deployment failed. Check Console Output.'
         }
     }
 }

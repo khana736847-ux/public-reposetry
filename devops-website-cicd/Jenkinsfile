@@ -26,7 +26,7 @@ pipeline {
                         test -s site/index.html
                         test -s site/style.css
                         test -s site/script.js
-                        grep -qi '<html' site/index.html
+                        grep -qi '<title>OpsPilot | DevOps Dashboard</title>' site/index.html
                         echo "Website structure and assets are valid."
                     '''
                 }
@@ -59,7 +59,7 @@ pipeline {
                 sh '''
                     sleep 3
                     docker exec "$CONTAINER_NAME" \
-                      wget -qO- http://127.0.0.1/ | grep -qi '</html>'
+                      wget -qO- http://127.0.0.1/ | grep -qi '<title>OpsPilot | DevOps Dashboard</title>'
                     echo "Website is responding successfully."
                 '''
             }

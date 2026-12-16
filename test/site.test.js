@@ -8,7 +8,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
 test("homepage contains the LaunchPad title and main sections", () => {
   const html = read("index.html");
-  assert.match(html, /<title>LaunchPad \| DevOps Practice Website<\/title>/);
+  assert.match(html, /<title>cyber code acadmeny \| DevOps Practice Website<\/title>/);
   assert.match(html, /id="features"/);
   assert.match(html, /id="workflow"/);
   assert.match(html, /id="contact"/);

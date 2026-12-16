@@ -3,18 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DevOps CI/CD Demo</title>
+  <meta name="theme-color" content="#0b1020">
+  <title>OpsPilot | DevOps Dashboard</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="hero">
-    <div class="pill">AUTOMATED CI/CD DEMO</div>
-    <h1 id="headline">My First Automatic CI/CD Deployment!</h1>
-    <p>This website is deployed locally using GitHub, Jenkins, Docker and Nginx.</p>
-    <button id="changeButton">Testing JavaScript</button>
-    <p class="status" id="status">Waiting for your test...</p>
-    <footer>Change this text, push to GitHub, and Jenkins will deploy the update.</footer>
-  </main>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">O</span><span>OpsPilot<small>DEVOPS CONTROL CENTER</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
+      <a class="nav-item" href="#pipeline"><span>⌁</span> Pipeline</a>
+      <a class="nav-item" href="#services"><span>◈</span> Services</a>
+      <a class="nav-item" href="#activity"><span>◷</span> Activity</a>
+      <div class="sidebar-bottom"><span class="pulse"></span><div><b>Dashboard online</b><small>Static site is responding</small></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">PROJECT / LOCAL ENVIRONMENT</div><h1>DevOps Dashboard</h1></div>
+        <div class="top-actions"><span class="env-tag">● LOCAL</span><span class="avatar">AK</span></div>
+      </header>
+
+      <section class="welcome" id="overview">
+        <div><div class="eyebrow light">CONTINUOUS DELIVERY WORKSPACE</div><h2>Build. Ship. Monitor.</h2><p>Your CI/CD project at a glance. Connect Jenkins and Docker monitoring to enable live operational metrics.</p></div>
+        <div class="welcome-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core">OPS</div><span class="orbit-dot dot-one"></span><span class="orbit-dot dot-two"></span><span class="orbit-dot dot-three"></span></div>
+      </section>
+
+      <section class="metrics">
+        <article class="metric"><div class="metric-head"><span>WEBSITE</span><span class="metric-icon cyan">↗</span></div><strong class="metric-value">ONLINE</strong><small><i class="green-dot"></i> Page loaded successfully</small></article>
+        <article class="metric"><div class="metric-head"><span>JENKINS</span><span class="metric-icon purple">⌘</span></div><strong class="metric-value pending">NOT CONNECTED</strong><small>Live API integration pending</small></article>
+        <article class="metric"><div class="metric-head"><span>DOCKER</span><span class="metric-icon blue">▣</span></div><strong class="metric-value pending">NOT CONNECTED</strong><small>Container API integration pending</small></article>
+        <article class="metric"><div class="metric-head"><span>LAST COMMIT</span><span class="metric-icon orange">⌁</span></div><strong class="metric-value pending">NOT AVAILABLE</strong><small>Will be populated by pipeline</small></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel pipeline-panel" id="pipeline">
+          <div class="panel-title"><div><div class="eyebrow">AUTOMATION</div><h3>CI/CD Pipeline</h3></div><span class="state-pill neutral">Awaiting live connection</span></div>
+          <div class="pipeline-track">
+            <div class="stage"><span class="stage-icon">⇣</span><b>Checkout</b><small>GitHub source</small></div><span class="connector"></span>
+            <div class="stage"><span class="stage-icon">✓</span><b>Test</b><small>Website checks</small></div><span class="connector"></span>
+            <div class="stage"><span class="stage-icon">▧</span><b>Build</b><small>Docker image</small></div><span class="connector"></span>
+            <div class="stage"><span class="stage-icon">⇧</span><b>Deploy</b><small>Nginx container</small></div>
+          </div>
+          <div class="panel-note"><span class="info-icon">i</span> Stage names show your configured workflow; current build results will appear after Jenkins API integration.</div>
+        </article>
+
+        <article class="panel services-panel" id="services">
+          <div class="panel-title"><div><div class="eyebrow">RUNTIME</div><h3>Service Health</h3></div><span class="state-pill neutral">Manual check</span></div>
+          <div class="service-row"><span class="service-symbol">J</span><div class="service-info"><b>Jenkins</b><small>localhost:8080</small></div><span class="service-state">Check manually</span></div>
+          <div class="service-row"><span class="service-symbol docker-symbol">D</span><div class="service-info"><b>DevOps Website</b><small>localhost:8084</small></div><span class="service-state">Check manually</span></div>
+          <div class="service-row"><span class="service-symbol nginx-symbol">N</span><div class="service-info"><b>Nginx</b><small>Inside website container</small></div><span class="service-state">Check manually</span></div>
+        </article>
+
+        <article class="panel activity-panel" id="activity">
+          <div class="panel-title"><div><div class="eyebrow">DEPLOYMENTS</div><h3>Deployment Activity</h3></div><span class="state-pill neutral">History not connected</span></div>
+          <div class="empty-state"><div class="empty-icon">◷</div><b>No live deployment records yet</b><p>Once Jenkins is connected, successful builds and deployment timestamps can be listed here.</p></div>
+        </article>
+
+        <article class="panel checks-panel">
+          <div class="panel-title"><div><div class="eyebrow">QUICK CHECKS</div><h3>Verify your setup</h3></div></div>
+          <div class="check-command"><span>Website response</span><code>http://localhost:8084</code><button data-copy="http://localhost:8084">COPY</button></div>
+          <div class="check-command"><span>Running containers</span><code>docker ps</code><button data-copy="docker ps">COPY</button></div>
+          <div class="check-command"><span>Jenkins dashboard</span><code>http://localhost:8080</code><button data-copy="http://localhost:8080">COPY</button></div>
+          <p class="hint" id="copyHint" aria-live="polite">Use these checks to verify the services on your computer.</p>
+        </article>
+      </section>
+      <footer><span>OpsPilot · DevOps learning project</span><span>GitHub · Jenkins · Docker · Nginx</span></footer>
+    </main>
+  </div>
   <script src="script.js"></script>
 </body>
 </html>
