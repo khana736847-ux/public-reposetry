@@ -1,0 +1,69 @@
+pipeline {
+    agent any
+
+    triggers {
+        // Jenkins checks GitHub once per minute and builds when a change is detected.
+        pollSCM('* * * * *')
+    }
+
+    environment {
+        IMAGE_NAME = 'devops-website:latest'
+        CONTAINER_NAME = 'devops-website'
+        HOST_PORT = '8084'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Test source files') {
+            steps {
+                sh '''
+                    test -f site/index.html
+                    test -f site/style.css
+                    test -f site/script.js
+                    grep -q '<title>DevOps CI/CD Demo</title>' site/index.html
+                    echo "Source checks passed."
+                '''
+            }
+        }
+
+        stage('Build Docker image') {
+            steps {
+                sh 'docker build -t "$IMAGE_NAME" .'
+            }
+        }
+
+        stage('Deploy locally') {
+            steps {
+                sh '''
+                    docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
+                    docker run -d                       --name "$CONTAINER_NAME"                       --restart unless-stopped                       -p "$HOST_PORT:80"                       "$IMAGE_NAME"
+                '''
+            }
+        }
+
+        stage('Verify deployment') {
+            steps {
+                sh '''
+                    sleep 3
+                    docker ps --filter "name=$CONTAINER_NAME"
+                    docker exec "$CONTAINER_NAME"                       wget -qO- http://127.0.0.1/ | grep -q "Hello, DevOps World!"
+                    echo "Deployment verification passed."
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Website deployed successfully at http://localhost:8084'
+        }
+        failure {
+            echo 'Pipeline failed. Check the stage logs above.'
+        }
+    }
+}
