@@ -1,8 +1,8 @@
+
 pipeline {
     agent any
 
     triggers {
-        // Jenkins checks GitHub once per minute and builds when a change is detected.
         pollSCM('* * * * *')
     }
 
@@ -19,40 +19,48 @@ pipeline {
             }
         }
 
-        stage('Test source files') {
+        stage('Test Website') {
             steps {
-                sh '''
-                    test -f site/index.html
-                    test -f site/style.css
-                    test -f site/script.js
-                    grep -q '<title>DevOps CI/CD Demo</title>' site/index.html
-                    echo "Source checks passed."
-                '''
+                dir('devops-website-cicd') {
+                    sh '''
+                        test -f site/index.html
+                        test -f site/style.css
+                        test -f site/script.js
+                        grep -q 'Hello, DevOps World!' site/index.html
+                        echo "Website tests passed!"
+                    '''
+                }
             }
         }
 
-        stage('Build Docker image') {
+        stage('Build Docker Image') {
             steps {
-                sh 'docker build -t "$IMAGE_NAME" .'
+                dir('devops-website-cicd') {
+                    sh 'docker build -t "$IMAGE_NAME" .'
+                }
             }
         }
 
-        stage('Deploy locally') {
+        stage('Deploy Website') {
             steps {
                 sh '''
                     docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
-                    docker run -d                       --name "$CONTAINER_NAME"                       --restart unless-stopped                       -p "$HOST_PORT:80"                       "$IMAGE_NAME"
+                    docker run -d \
+                      --name "$CONTAINER_NAME" \
+                      --restart unless-stopped \
+                      -p "$HOST_PORT:80" \
+                      "$IMAGE_NAME"
                 '''
             }
         }
 
-        stage('Verify deployment') {
+        stage('Verify Website') {
             steps {
                 sh '''
                     sleep 3
-                    docker ps --filter "name=$CONTAINER_NAME"
-                    docker exec "$CONTAINER_NAME"                       wget -qO- http://127.0.0.1/ | grep -q "Hello, DevOps World!"
-                    echo "Deployment verification passed."
+                    docker exec "$CONTAINER_NAME" \
+                      wget -qO- http://127.0.0.1/ | grep -q "Hello, DevOps World!"
+                    echo "Deployment successful!"
                 '''
             }
         }
@@ -60,10 +68,10 @@ pipeline {
 
     post {
         success {
-            echo 'Website deployed successfully at http://localhost:8084'
+            echo 'Website successfully deployed at http://localhost:8084'
         }
         failure {
-            echo 'Pipeline failed. Check the stage logs above.'
+            echo 'Pipeline failed. Please check Console Output.'
         }
     }
 }
